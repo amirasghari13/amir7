@@ -13,15 +13,16 @@
             --light: #f5f5f5; --dark: #000000; --border: #cccccc; --danger: #d32f2f;
             --success: #388e3c; --info: #1976d2;
         }
-        body { background: #f5f5f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        html,body { height: 100%; }
+        body { background: #f5f5f5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; margin:0; }
         .container { width: 100%; max-width: 1200px; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); overflow: hidden; height: 95vh; display: flex; flex-direction: column; }
-        .header { background: var(--primary); color: white; padding: 20px; text-align: center; }
+        .header { background: var(--primary); color: white; padding: 20px; text-align: center; position:relative; }
         .header h1 { font-size: 1.8rem; margin-bottom: 8px; font-weight: 600; }
         .header p { opacity: 0.9; font-size: 0.9rem; }
         .content { padding: 20px; flex: 1; overflow-y: auto; }
         .form-group { margin-bottom: 18px; }
         .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--dark); font-size: 0.9rem; }
-        .form-control { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.95rem; transition: all 0.3s ease; background: white; }
+        .form-control { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 0.95rem; transition: all 0.3s ease; background: white; direction: rtl; }
         .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,0,0,0.05); }
         .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
         .btn-primary { background: var(--primary); color: white; }
@@ -35,7 +36,7 @@
         .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--secondary); }
         .materials-table { width: 100%; border-collapse: collapse; margin-top: 18px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
         .materials-table th { background: var(--primary); color: white; padding: 12px; text-align: right; font-weight: 600; font-size: 0.8rem; }
-        .materials-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--dark); }
+        .materials-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--dark); vertical-align: middle; }
         .materials-table tr:hover { background: var(--light); }
         .admin-panel { background: var(--light); padding: 18px; border-radius: 8px; margin-bottom: 18px; border: 1px solid var(--border); }
         .file-input { display: none; }
@@ -118,34 +119,11 @@
         .page::-webkit-scrollbar { width: 6px; }
         .page::-webkit-scrollbar-track { background: var(--light); }
         .page::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 3px; }
+        .info-banner { font-size: 0.85rem; color: #444; background:#fff8e1; padding:8px 12px; border-radius:8px; margin-bottom:12px; border:1px solid #ffe0b2;}
     </style>
 </head>
 <body>
     <div class="notification" id="notification"></div>
-
-    <!-- مودال پیش‌نمایش -->
-    <div class="modal" id="previewModal">
-        <div class="modal-content">
-            <div class="preview-container">
-                <h3>پیش‌نمایش جزوه</h3>
-                <canvas id="previewCanvas" class="preview-canvas"></canvas>
-                <div>
-                    <button class="btn btn-primary" id="downloadFromPreviewBtn">📥 دانلود کامل</button>
-                    <button class="btn btn-danger" id="closePreviewBtn">بستن</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- مودال اشتراک‌گذاری -->
-    <div class="modal" id="shareModal">
-        <div class="modal-content">
-            <h3>اشتراک‌گذاری جزوه</h3>
-            <div class="share-link" id="shareLink">در حال تولید لینک...</div>
-            <button class="btn btn-info" id="copyShareBtn">📋 کپی لینک</button>
-            <button class="btn btn-danger" id="closeShareBtn">بستن</button>
-        </div>
-    </div>
 
     <div class="container">
         <!-- صفحه ثبت‌نام -->
@@ -177,6 +155,7 @@
                 <p id="userWelcome">خوش آمدید</p>
             </div>
             <div class="content">
+                <div class="info-banner">تذکر: آپلودها فعلاً در مرورگر ذخیره می‌شوند و بین دستگاه‌ها همگام‌سازی نمی‌شوند. برای اشتراک بین دستگاه‌ها نیاز به سرور دارید.</div>
                 <div class="search-box">
                     <input type="text" class="form-control" id="searchInput" placeholder="جستجو بر اساس نام یا کد جزوه...">
                     <span class="search-icon">🔍</span>
@@ -242,7 +221,8 @@
 
                         <div class="form-group">
                             <label>فایل PDF جزوه</label>
-                            <input type="file" class="file-input" id="materialFile" accept="application/pdf">
+                            <!-- accept اصلاح شده برای سازگاری موبایل -->
+                            <input type="file" class="file-input" id="materialFile" accept=".pdf,application/pdf">
                             <label for="materialFile" class="file-label" id="fileLabel">📁 انتخاب فایل PDF</label>
                             <div class="file-info" id="fileInfo"></div>
                         </div>
@@ -270,11 +250,10 @@
     </div>
 
 <script>
-/* ======================= JavaScript (اصلاحات: IndexedDB، preview/download موبایل) ======================= */
+/* ======================= JavaScript (اصلاحات: IndexedDB، preview/download موبایل، storage sync) ======================= */
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
 
-// حالت برنامه
 let appState = {
     currentUser: null,
     isAdmin: false,
@@ -315,23 +294,23 @@ function generateMaterialCode() {
 }
 
 function formatFileSize(bytes) {
-    if (bytes === 0) return '0 B';
+    if (!bytes) return '0 B';
     const k = 1024; const sizes = ['B','KB','MB','GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k,i)).toFixed(2)) + ' ' + sizes[i];
 }
 
-// Base64 -> Blob (برای نمونه‌ها اگر لازم شد)
 function base64ToBlob(base64Data, contentType='application/pdf') {
     const parts = base64Data.split(',');
-    const byteString = atob(parts[1] || parts[0]);
+    const b64 = parts.length>1 ? parts[1] : parts[0];
+    const byteString = atob(b64);
     const ab = new ArrayBuffer(byteString.length);
     const ia = new Uint8Array(ab);
     for (let i=0;i<byteString.length;i++) ia[i]=byteString.charCodeAt(i);
     return new Blob([ab], { type: contentType });
 }
 
-// ---------- IndexedDB simple wrapper ----------
+// ---------- IndexedDB ----------
 function openFileDB() {
     return new Promise((resolve, reject) => {
         if (!window.indexedDB) {
@@ -351,19 +330,14 @@ function openFileDB() {
 }
 
 async function saveFileToIDB(file, id) {
-    try {
-        const db = await openFileDB();
-        return new Promise((resolve, reject) => {
-            const tx = db.transaction('files','readwrite');
-            const store = tx.objectStore('files');
-            const putReq = store.put({ id, file });
-            putReq.onsuccess = () => { resolve(true); };
-            putReq.onerror = (e) => { reject(e.target.error); };
-        });
-    } catch (e) {
-        console.warn('IDB error, fallback to localStorage:', e);
-        throw e;
-    }
+    const db = await openFileDB();
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('files','readwrite');
+        const store = tx.objectStore('files');
+        const putReq = store.put({ id, file });
+        putReq.onsuccess = () => resolve(true);
+        putReq.onerror = (e) => reject(e.target.error);
+    });
 }
 
 async function getFileFromIDB(id) {
@@ -413,7 +387,13 @@ function validatePersianName(name) {
     return persianRegex.test(name);
 }
 
-// ---------- UI rendering functions ----------
+// ---------- UI helpers ----------
+function escapeHtml(text) {
+    if (!text) return '';
+    return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---------- render functions ----------
 function renderUniversities() {
     const container = document.getElementById('universitiesList');
     container.innerHTML = appState.universities.map(uni => `
@@ -422,7 +402,6 @@ function renderUniversities() {
             ${escapeHtml(uni)}
         </div>
     `).join('');
-    // bind clicks
     container.querySelectorAll('.selection-item').forEach(el => {
         el.onclick = () => {
             const uni = el.getAttribute('data-uni');
@@ -476,12 +455,7 @@ function toggleTag(tag) {
     });
 }
 
-function escapeHtml(text) {
-    if (!text) return '';
-    return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ---------- رندر جزوات ----------
+// render lists
 function renderUserMaterials(searchTerm = '') {
     const container = document.getElementById('materialsContainer');
     let filteredMaterials = appState.materials || [];
@@ -525,16 +499,9 @@ function renderUserMaterials(searchTerm = '') {
     tableHTML += `</tbody></table>`;
     container.innerHTML = tableHTML;
 
-    // bind buttons (delegation would be better, but for clarity do here)
-    container.querySelectorAll('[data-id]').forEach(btn => {
-        btn.onclick = () => downloadMaterial(btn.getAttribute('data-id'));
-    });
-    container.querySelectorAll('[data-share]').forEach(btn => {
-        btn.onclick = () => shareMaterial(btn.getAttribute('data-share'));
-    });
-    container.querySelectorAll('[data-preview]').forEach(btn => {
-        btn.onclick = () => previewMaterial(btn.getAttribute('data-preview'));
-    });
+    container.querySelectorAll('[data-id]').forEach(btn => btn.onclick = () => downloadMaterial(btn.getAttribute('data-id')));
+    container.querySelectorAll('[data-share]').forEach(btn => btn.onclick = () => shareMaterial(btn.getAttribute('data-share')));
+    container.querySelectorAll('[data-preview]').forEach(btn => btn.onclick = () => previewMaterial(btn.getAttribute('data-preview')));
 }
 
 function renderAdminMaterials() {
@@ -565,17 +532,13 @@ function renderAdminMaterials() {
     });
     tableHTML += `</tbody></table>`;
     container.innerHTML = tableHTML;
-    container.querySelectorAll('[data-delete]').forEach(btn => {
-        btn.onclick = () => deleteMaterial(btn.getAttribute('data-delete'));
-    });
+    container.querySelectorAll('[data-delete]').forEach(btn => btn.onclick = () => deleteMaterial(btn.getAttribute('data-delete')));
 }
 
 function renderUsers(searchTerm='') {
     const container = document.getElementById('usersContainer');
     let filteredUsers = appState.users || [];
-    if (searchTerm) {
-        filteredUsers = filteredUsers.filter(u => u.name.includes(searchTerm) || u.studentId.includes(searchTerm));
-    }
+    if (searchTerm) filteredUsers = filteredUsers.filter(u => u.name.includes(searchTerm) || u.studentId.includes(searchTerm));
     if (filteredUsers.length===0) {
         container.innerHTML = `<div class="empty-state"><div>👥</div><p>${searchTerm?'کاربری یافت نشد':'هنوز کاربری ثبت نام نکرده است'}</p></div>`;
         return;
@@ -617,18 +580,16 @@ function addProfessor() {
     }
 }
 
-// ---------- اضافه کردن جزوه (با ذخیره فایل در IndexedDB) ----------
+// ---------- اضافه کردن جزوه (فایل در IndexedDB ذخیره می‌شود) ----------
 async function addMaterial() {
     const name = document.getElementById('materialName').value.trim();
     const fileInput = document.getElementById('materialFile');
 
     if (!name || !fileInput.files.length) {
-        showNotification('لطفا نام جزوه و فایل را انتخاب کنید', 'error');
-        return;
+        showNotification('لطفا نام جزوه و فایل را انتخاب کنید', 'error'); return;
     }
     if (appState.selectedUniversities.length === 0 || appState.selectedProfessors.length === 0) {
-        showNotification('لطفا حداقل یک دانشگاه و یک استاد را انتخاب کنید', 'error');
-        return;
+        showNotification('لطفا حداقل یک دانشگاه و یک استاد را انتخاب کنید', 'error'); return;
     }
 
     const file = fileInput.files[0];
@@ -647,18 +608,17 @@ async function addMaterial() {
         fileSize: file.size,
         uploadDate: new Date().toISOString(),
         downloadCount: 0,
-        // fileData نگه‌داری نمی‌شود؛ فایل در IndexedDB قرار می‌گیرد
         tags: [...appState.selectedTags],
         universities: [...appState.selectedUniversities],
         professors: [...appState.selectedProfessors]
     };
 
     try {
-        // ذخیره فایل به صورت blob در IndexedDB
+        // save file blob in IDB
         try {
             await saveFileToIDB(file, id);
         } catch (idbErr) {
-            // اگر IDB کار نکرد، fallback به Base64 ذخیره در metadata (نادر)
+            // fallback: store base64 in metadata (less ideal)
             console.warn('IDB failed, falling back to Base64 storage', idbErr);
             const reader = new FileReader();
             const base64 = await new Promise((res, rej) => {
@@ -666,16 +626,16 @@ async function addMaterial() {
                 reader.onerror = (e) => rej(e);
                 reader.readAsDataURL(file);
             });
-            material.fileData = base64; // فقط در fallback ذخیره می‌کنیم
+            material.fileData = base64;
         }
 
-        // ذخیره متادیتا
+        // save metadata
         appState.materials.unshift(material);
-        localStorage.setItem('materials', JSON.stringify(appState.materials));
+        localStorage.setItem('materials', JSON.stringify(appState.materials)); // important: triggers storage event in other tabs
 
-        // ریست فرم
+        // reset form
         document.getElementById('materialName').value = '';
-        document.getElementById('materialFile').value = '';
+        document.getElementById('materialFile').value = null;
         document.getElementById('fileInfo').textContent = '';
         document.getElementById('fileLabel').innerHTML = '📁 انتخاب فایل PDF';
         appState.selectedTags = []; appState.selectedUniversities = []; appState.selectedProfessors = [];
@@ -689,7 +649,7 @@ async function addMaterial() {
     }
 }
 
-// ---------- پیش‌نمایش PDF (از IDB یا Base64) ----------
+// ---------- preview ----------
 async function previewMaterial(materialId) {
     const material = appState.materials.find(m => m.id === materialId);
     if (!material) { showNotification('فایل یافت نشد', 'error'); return; }
@@ -699,18 +659,13 @@ async function previewMaterial(materialId) {
     try {
         let fileBlob = null;
         if (material.fileData) {
-            // fallback base64 (کم پیش می‌آید)
             fileBlob = base64ToBlob(material.fileData);
         } else {
             fileBlob = await getFileFromIDB(material.id);
-            if (!fileBlob) {
-                showNotification('فایل یافت نشد (IDB)', 'error');
-                return;
-            }
+            if (!fileBlob) { showNotification('فایل یافت نشد (IDB)', 'error'); return; }
         }
 
         const blobUrl = URL.createObjectURL(fileBlob);
-        // استفاده از pdfjs با آدرس blob
         const loadingTask = pdfjsLib.getDocument(blobUrl);
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
@@ -720,17 +675,14 @@ async function previewMaterial(materialId) {
         const ctx = canvas.getContext('2d');
         await page.render({ canvasContext: ctx, viewport }).promise;
 
-        // نمایش مودال
         document.getElementById('previewModal').classList.add('active');
         document.body.style.overflow = 'hidden';
 
-        // آزادسازی URL زمانی که مودال بسته شود
         const revoke = () => { try { URL.revokeObjectURL(blobUrl); } catch(e){} };
         document.getElementById('closePreviewBtn').onclick = () => { closePreview(); revoke(); };
         document.getElementById('downloadFromPreviewBtn').onclick = () => { downloadMaterial(material.id); revoke(); closePreview(); };
     } catch (e) {
         console.error('خطا در پیش‌نمایش:', e);
-        // اگر نمایش PDF ممکن نبود، یک صفحه ساده بکش
         const ctx = canvas.getContext('2d');
         canvas.width = 800; canvas.height = 1000;
         ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -741,19 +693,17 @@ async function previewMaterial(materialId) {
         document.body.style.overflow = 'hidden';
     }
 }
-
 function closePreview() {
     document.getElementById('previewModal').classList.remove('active');
     appState.currentPreviewMaterial = null;
     document.body.style.overflow = 'auto';
 }
 
-// ---------- دانلود فایل (از IDB یا Base64) ----------
+// ---------- download ----------
 async function downloadMaterial(materialId) {
     const material = appState.materials.find(m => m.id === materialId);
     if (!material) { showNotification('فایل یافت نشد', 'error'); return; }
 
-    // افزایش شمارنده دانلود
     material.downloadCount = (material.downloadCount||0) + 1;
     localStorage.setItem('materials', JSON.stringify(appState.materials));
     renderAdminMaterials(); renderUserMaterials();
@@ -762,30 +712,21 @@ async function downloadMaterial(materialId) {
 
     try {
         let fileBlob = null;
-        if (material.fileData) {
-            fileBlob = base64ToBlob(material.fileData);
-        } else {
+        if (material.fileData) fileBlob = base64ToBlob(material.fileData);
+        else {
             fileBlob = await getFileFromIDB(material.id);
-            if (!fileBlob) {
-                throw new Error('فایل در IDB موجود نیست');
-            }
+            if (!fileBlob) throw new Error('فایل در IDB موجود نیست');
         }
 
         const url = URL.createObjectURL(fileBlob);
-
-        // رفتار متفاوت برای iOS (download attribute در iOS اغلب نادیده گرفته می‌شود)
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         if (isIOS) {
-            // در iOS باز کردن در تب جدید بهتر است
             window.open(url, '_blank');
-            // نمایش پیام به کاربر
-            showNotification(`آیکون دانلود را از منوی مرورگر برای ذخیره استفاده کنید`);
-            // revoke بعد از تاخیر
+            showNotification(`در iOS: از منوی مرورگر گزینه ذخیره/Download را انتخاب کنید`);
             setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e){} }, 20000);
             return;
         }
 
-        // روش معمول: anchor با download
         const a = document.createElement('a');
         a.style.display = 'none';
         a.href = url;
@@ -793,13 +734,11 @@ async function downloadMaterial(materialId) {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        // آزادسازی URL
         URL.revokeObjectURL(url);
         showNotification(`دانلود "${material.name}" با موفقیت انجام شد`);
     } catch (e) {
         console.error('خطا در دانلود:', e);
         showNotification('خطا در دانلود فایل', 'error');
-        // fallback: اگر لینک مستقیم داشته باشیم
         if (material.fileData) {
             try {
                 const a = document.createElement('a');
@@ -814,7 +753,7 @@ async function downloadMaterial(materialId) {
     }
 }
 
-// ---------- اشتراک گذاری ----------
+// ---------- share ----------
 function generateShareLink(materialId) {
     return `${window.location.origin}${window.location.pathname}?share=${materialId}`;
 }
@@ -837,20 +776,32 @@ function copyShareLink() {
 }
 function closeShareModal() { document.getElementById('shareModal').classList.remove('active'); document.body.style.overflow = 'auto'; }
 
-// ---------- حذف جزوه ----------
+// ---------- delete ----------
 async function deleteMaterial(materialId) {
     if (!confirm('آیا از حذف این جزوه اطمینان دارید؟')) return;
     appState.materials = appState.materials.filter(m => m.id !== materialId);
     localStorage.setItem('materials', JSON.stringify(appState.materials));
-    // حذف فایل از IDB
     try { await deleteFileFromIDB(materialId); } catch(e){ console.warn('delete file idb failed', e); }
     renderAdminMaterials(); renderUserMaterials();
     showNotification('جزوه با موفقیت حذف شد');
 }
 
-// ---------- بایندینگ عناصر و init ----------
+// ---------- storage sync (برای همگام‌سازی تب‌های یک دامنه) ----------
+function syncFromLocalStorage() {
+    try {
+        const stored = JSON.parse(localStorage.getItem('materials')) || [];
+        appState.materials = stored;
+        renderAdminMaterials(); renderUserMaterials();
+    } catch (e) {
+        console.warn('syncFromLocalStorage failed', e);
+    }
+}
+window.addEventListener('storage', (e) => {
+    if (e.key === 'materials') syncFromLocalStorage();
+});
+
+// ---------- init & bindings ----------
 document.addEventListener('DOMContentLoaded', function() {
-    // عناصر
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtnUser = document.getElementById('logoutBtnUser');
     const logoutBtnAdmin = document.getElementById('logoutBtnAdmin');
@@ -862,7 +813,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const adminSearchInput = document.getElementById('adminSearchInput');
     const userSearchInput = document.getElementById('userSearchInput');
 
-    // event listeners
     loginBtn.onclick = login;
     logoutBtnUser.onclick = logout;
     logoutBtnAdmin.onclick = logout;
@@ -885,7 +835,6 @@ document.addEventListener('DOMContentLoaded', function() {
     adminSearchInput.addEventListener('input', (e) => renderAdminMaterials(e.target.value));
     userSearchInput.addEventListener('input', (e) => renderUsers(e.target.value));
 
-    // admin tabs
     document.querySelectorAll('.admin-tab').forEach(tab => {
         tab.addEventListener('click', () => {
             document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
@@ -897,33 +846,27 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // share modal buttons
     document.getElementById('copyShareBtn').onclick = copyShareLink;
     document.getElementById('closeShareBtn').onclick = closeShareModal;
 
-    // close preview btn already bound in previewMaterial when opening (to handle revoke correctly)
-
-    // init tag selection and render lists
     initTagSelection();
     renderUniversities();
     renderProfessors();
 
-    // sample materials: اگر localStorage خالی باشد، نمونه‌ها را ذخیره کن و همچنین Blob آنها را در IndexedDB قرار بده
+    // اگر localStorage خالیست نمونه‌ها را ایجاد کن و آن‌ها را در IDB ذخیره کن
     if (!appState.materials || appState.materials.length === 0) {
-        const samplePDFBase64 = 'data:application/pdf;base64,JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFIvTGFuZyhmYS1JUikgL1N0cnVjdFRyZWVSb290IDExIDAgUi9NYXJrSW5mbzw8L01hcmtlZCB0cnVlPj4+PgplbmRvYmoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1szIDAgUl0+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL1BhZ2UvTWVkaWFCb3hbMCAwIDU5NSA8NDJdL1BhcmVudCAyIDAgUi9Db250ZW50cyA0IDAgUi9SZXNvdXJjZXM8PC9Qcm9jU2V0IFsvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJXT4+Pj4KZW5kb2JqCjQgMCBvYmoKPDwvTGVuZ3RoIDU+PnN0cmVhbQoKcQolRU9GCg==';
+        const samplePDFBase64 = 'data:application/pdf;base64,JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFIvTGFuZyhmYS1JUikgL1N0cnVjdFRyZWVSb290IDExIDAgUi9NYXJrSW5mbzw8L01hcmtlZCB0cnVlPj4+PgplbmRvYmoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1szIDAgUl0+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL1BhZ2UvTWVkaWFCb3hbMCAwIDU5NSA8NDJdL1BhcmVudCAyIDAgUi9Db250ZW50cyA0IDAgUi9SZXNvdXJjZXM8PC9Qcm9jU2V0IFsvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQy AvSW1hZ2VJXT4+Pj4KZW5kb2JqCjQgMCBvYmoKPDwvTGVuZ3RoIDU+PnN0cmVhbQoKcQolRU9GCg==';
         const sampleMaterials = [
             { id: '1', code:'12345', name:'ریاضی مهندسی', fileName:'ریاضی_مهندسی.pdf', fileSize:2500000, uploadDate:new Date().toISOString(), downloadCount:15, tags:['new','featured'], universities:['دانشگاه تهران'], professors:['دکتر احمدی'], fileData: samplePDFBase64 },
-            { id: '2', code:'67890', name:'فیزیک الکتریسیته', fileName:'فیزیک_الکتریسیته.pdf', fileSize:1800000, uploadDate:new Date(Date.now()-86400000).toISOString(), downloadCount:8, tags:['popular'], universities:['دانشگاه صنعتی شریف'], professors:['دکتر محمدی'], fileData: samplePDFBase64 }
+            { id: '2', code:'67890', name:'فیزیک الکتریسیله', fileName:'فیزیک_الکتریسیته.pdf', fileSize:1800000, uploadDate:new Date(Date.now()-86400000).toISOString(), downloadCount:8, tags:['popular'], universities:['دانشگاه صنعتی شریف'], professors:['دکتر محمدی'], fileData: samplePDFBase64 }
         ];
         appState.materials = sampleMaterials;
         localStorage.setItem('materials', JSON.stringify(appState.materials));
-        // ذخیره نمونه‌ها در IDB بصورت Blob (غیر ضروری اما مفید)
         (async () => {
             try {
                 for (const m of sampleMaterials) {
                     const blob = base64ToBlob(m.fileData);
                     await saveFileToIDB(blob, m.id);
-                    // حذف Base64 از متادیتا چون فایل در IDB قرار گرفت
                     delete m.fileData;
                 }
                 localStorage.setItem('materials', JSON.stringify(appState.materials));
@@ -933,22 +876,20 @@ document.addEventListener('DOMContentLoaded', function() {
             renderAdminMaterials(); renderUserMaterials(); renderUsers();
         })();
     } else {
-        // اگر قبلاً داده داشتیم، فقط رندر کن
         renderAdminMaterials(); renderUserMaterials(); renderUsers();
     }
 
-    // اگر URL شامل ?share= بود، نمایش لینک (اختیاری)
+    // اگر URL شامل ?share= بود، نمایش لینک
     const params = new URLSearchParams(window.location.search);
     if (params.has('share')) {
         const id = params.get('share');
-        // باز کردن مودال اشتراک با لینک
         document.getElementById('shareLink').textContent = generateShareLink(id);
         document.getElementById('shareModal').classList.add('active');
         document.body.style.overflow = 'hidden';
     }
 });
 
-// ---------- توابع ورود/خروج ----------
+// ---------- ورود/خروج ----------
 function login() {
     const name = document.getElementById('studentName').value.trim();
     const studentId = document.getElementById('studentId').value.trim();
